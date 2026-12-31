@@ -122,6 +122,20 @@ class TestCompareSBOM(unittest.TestCase):
         with self.assertRaisesRegex(SBOM.SBOMError, "version"):
             SBOM.compare_sbom({"demo": {}}, {"demo": {"version": "1"}})
 
+    def test_snap_with_empty_version_is_valid(self):
+        sbom = {
+            "snap:demo": {
+                "version": "",
+                "revision": 0,
+                "tracking": "",
+            }
+        }
+        self.assertEqual(SBOM.compare_sbom(sbom, sbom), {})
+
+    def test_non_string_package_name_is_rejected(self):
+        with self.assertRaisesRegex(SBOM.SBOMError, "package names must be strings"):
+            SBOM.compare_sbom({1: {"version": "1"}}, {})
+
 
 if __name__ == "__main__":
     unittest.main()
