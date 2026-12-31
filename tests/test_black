@@ -1,3 +1,4 @@
 #!/bin/sh
 
-find -type f -exec file {} \; | grep Python | cut -d ':' -f 1 | xargs black --check --quiet --diff
+set -eu
+find -type f -exec file {} \; | grep Python | cut -d ':' -f 1 | xargs -r black --check --quiet --diff
