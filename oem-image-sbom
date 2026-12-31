@@ -42,6 +42,11 @@ def get_parser() -> argparse.ArgumentParser:
         default="yaml",
         help="Output format (default: yaml)",
     )
+    parser.add_argument(
+        "--exit-code",
+        action="store_true",
+        help="Return 1 when a comparison finds differences (for CI)",
+    )
     return parser
 
 
@@ -253,6 +258,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if len(args.manifest) == 1 and args.manifest[0].endswith(".manifest"):
+            if args.exit_code:
+                parser.error("--exit-code requires two input files")
             result = get_sbom(args.manifest[0])
         elif len(args.manifest) == 2:
             first, second = args.manifest
@@ -272,7 +279,7 @@ def main(argv=None):
         else:
             parser.error("provide one .manifest file or two .manifest/.sbom files")
         print(_dump(result, args.format))
-        return 0
+        return 1 if args.exit_code and result else 0
     except SBOMError as error:
         print(f"oem-image-sbom: error: {error}", file=sys.stderr)
         return 2
