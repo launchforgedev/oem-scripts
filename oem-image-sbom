@@ -72,8 +72,9 @@ def _require_string(value, context):
 
 def _update_deb_entry(sbom, source, version, package):
     source = _require_string(source, "Debian source package")
-    version = _require_string(str(version) if version is not None else None,
-                              f"{source}: version")
+    version = _require_string(
+        str(version) if version is not None else None, f"{source}: version"
+    )
     entry = sbom.get(source)
     if entry is None:
         sbom[source] = {"version": version, "packages": [package]}
@@ -141,7 +142,11 @@ def get_sbom(filename) -> dict:
                         )
                 continue
 
-            package = package.replace("'", "").removeprefix("-").removesuffix(":amd64")
+            package = (
+                package.replace("'", "")
+                .removeprefix("-")
+                .removesuffix(":amd64")
+            )
             if "source" not in fields:
                 continue
             _update_deb_entry(
