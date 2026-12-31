@@ -158,13 +158,25 @@ def get_sbom(filename) -> dict:
 def _validate_sbom(data, filename):
     data = _require_mapping(data, filename)
     for package, fields in data.items():
+        if not isinstance(package, str):
+            raise SBOMError(f"{filename}: package names must be strings")
         fields = _require_mapping(fields, f"{filename}[{package!r}]")
-        _require_string(fields.get("version"), f"{filename}[{package!r}].version")
+        version = fields.get("version")
         if package.startswith("snap:"):
+            if not isinstance(version, str):
+                raise SBOMError(
+                    f"{filename}[{package!r}].version must be a string"
+                )
             revision = fields.get("revision", 0)
             if not isinstance(revision, int) or isinstance(revision, bool):
                 raise SBOMError(f"{filename}[{package!r}].revision must be an integer")
+            tracking = fields.get("tracking", "")
+            if not isinstance(tracking, str):
+                raise SBOMError(
+                    f"{filename}[{package!r}].tracking must be a string"
+                )
         else:
+            _require_string(version, f"{filename}[{package!r}].version")
             packages = fields.get("packages", [])
             if not isinstance(packages, list) or not all(
                 isinstance(item, str) for item in packages
