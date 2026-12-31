@@ -32,7 +32,9 @@ class TestGetSBOM(unittest.TestCase):
             os.unlink(filename)
 
     def test_empty_yaml_document_is_empty_sbom(self):
-        stream = tempfile.NamedTemporaryFile(mode="w", suffix=".manifest", delete=False)
+        stream = tempfile.NamedTemporaryFile(
+            mode="w", suffix=".manifest", delete=False
+        )
         try:
             stream.close()
             self.assertEqual(SBOM.get_sbom(stream.name), {})
@@ -98,8 +100,12 @@ class TestGetSBOM(unittest.TestCase):
 
 class TestCompareSBOM(unittest.TestCase):
     def test_snap_metadata_changes_are_reported_independently(self):
-        first = {"snap:demo": {"version": "1", "revision": 1, "tracking": "stable"}}
-        second = {"snap:demo": {"version": "1", "revision": 2, "tracking": "candidate"}}
+        first = {
+            "snap:demo": {"version": "1", "revision": 1, "tracking": "stable"}
+        }
+        second = {
+            "snap:demo": {"version": "1", "revision": 2, "tracking": "candidate"}
+        }
         self.assertEqual(
             SBOM.compare_sbom(first, second),
             {
