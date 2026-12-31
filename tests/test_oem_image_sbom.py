@@ -1,8 +1,10 @@
 import importlib.machinery
 import importlib.util
+import io
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import yaml
@@ -136,6 +138,35 @@ class TestCompareSBOM(unittest.TestCase):
         with self.assertRaisesRegex(SBOM.SBOMError, "package names must be strings"):
             SBOM.compare_sbom({1: {"version": "1"}}, {})
 
+
+    def test_exit_code_is_one_for_differences(self):
+        first = {"demo": {"version": "1", "packages": ["demo"]}}
+        second = {"demo": {"version": "2", "packages": ["demo"]}}
+        with patch.object(SBOM, "load_sbom_file", side_effect=[first, second]):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(
+                    SBOM.main(["old.sbom", "new.sbom", "--exit-code"]), 1
+                )
+
+    def test_exit_code_is_zero_for_identical_sboms(self):
+        sbom = {"demo": {"version": "1", "packages": ["demo"]}}
+        with patch.object(SBOM, "load_sbom_file", side_effect=[sbom, sbom]):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(
+                    SBOM.main(["old.sbom", "new.sbom", "--exit-code"]), 0
+                )
+
+    def test_exit_code_defaults_to_zero_for_differences(self):
+        first = {"demo": {"version": "1", "packages": ["demo"]}}
+        second = {"demo": {"version": "2", "packages": ["demo"]}}
+        with patch.object(SBOM, "load_sbom_file", side_effect=[first, second]):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(SBOM.main(["old.sbom", "new.sbom"]), 0)
+
+    def test_exit_code_rejects_single_manifest(self):
+        with self.assertRaises(SystemExit) as error:
+            SBOM.main(["image.manifest", "--exit-code"])
+        self.assertEqual(error.exception.code, 2)
 
 if __name__ == "__main__":
     unittest.main()
