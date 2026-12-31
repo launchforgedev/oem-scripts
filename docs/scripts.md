@@ -58,8 +58,8 @@ Scripts install to `/usr/bin` (except `config.sh`, see below). Most scripts prin
 
 ## Image/ISO
 
-- `oem-image-sbom`: generates a software bill of materials from one `.manifest` file, or compares two `.manifest`/`.sbom` files. YAML is the default output; pass `--format json` for JSON output.
-  Example: `oem-image-sbom IMAGE.manifest`, `oem-image-sbom OLD.manifest NEW.sbom`, `oem-image-sbom --format json IMAGE.manifest`
+- `oem-image-sbom`: generates a software bill of materials from one `.manifest` file, or compares two `.manifest`/`.sbom` files. YAML is the default output; pass `--format json` for JSON output. For CI checks, add `--exit-code` to return status 1 when a comparison finds differences (and 0 when the SBOMs match).
+  Example: `oem-image-sbom IMAGE.manifest`, `oem-image-sbom OLD.manifest NEW.sbom`, `oem-image-sbom --format json IMAGE.manifest`, `oem-image-sbom --exit-code OLD.sbom NEW.sbom`
   Requires: Python modules `apt` and `yaml`.
 - `isoplatformlist.py`: loop-mounts an ISO and prints the supported platforms as YAML (package, component, modaliases). Knows the series `noble` and `resolute`.
   Example: `isoplatformlist.py ubuntu-image.iso`
