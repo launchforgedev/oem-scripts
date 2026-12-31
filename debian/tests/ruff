@@ -22,3 +22,5 @@ if [ "${#python_files[@]}" -eq 0 ]; then
 fi
 
 ruff check --no-cache "${python_files[@]}"
+
+python3 -m unittest tests.test_oem_image_sbom
